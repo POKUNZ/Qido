@@ -6,6 +6,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
+from qido.deviation import QiDeviation
 from qido.tracker import ActivityClock
 
 
@@ -79,9 +80,10 @@ class ActivityClockIntegrationTests(unittest.TestCase):
             patch("qido.tracker.QI_INTERVAL_SECONDS", 2),
             patch(
                 "qido.tracker.QiDeviation",
-                side_effect=lambda: __import__(
-                    "qido.deviation", fromlist=["QiDeviation"]
-                ).QiDeviation(threshold_seconds=3, recovery_seconds=3),
+                side_effect=lambda: QiDeviation(
+                    threshold_seconds=3,
+                    recovery_seconds=3,
+                ),
             ),
             redirect_stdout(output),
         ):
