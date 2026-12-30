@@ -32,6 +32,11 @@ PATHS = {
 
 def get_realm(total_qi: int, path: str) -> str:
     """Return the current realm for a cultivation path."""
+    if type(total_qi) is not int or total_qi < 0:
+        raise ValueError("Total Qi must be a non-negative integer.")
+    if not isinstance(path, str):
+        raise ValueError("Cultivation path must be a string.")
+
     normalized_path = path.lower()
     if normalized_path not in PATHS:
         raise ValueError(f"Unknown cultivation path: {path}")
