@@ -1,13 +1,14 @@
-"""Integration tests for the ActivityClock Qi Deviation flow."""
+"""Integration tests for ActivityClock and file activity detection."""
 
 import io
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from qido.deviation import QiDeviation
-from qido.tracker import ActivityClock
+from qido.tracker import ActivityClock, ActivityHandler
 
 
 class FakeClock:
@@ -43,17 +44,57 @@ class FakeStopEvent:
 
 
 class FakeObserver:
+    def __init__(self) -> None:
+        self.started = False
+        self.stopped = False
+        self.joined = False
+
     def schedule(self, *_args, **_kwargs) -> None:
         pass
 
     def start(self) -> None:
-        pass
+        self.started = True
 
     def stop(self) -> None:
-        pass
+        self.stopped = True
 
     def join(self) -> None:
-        pass
+        self.joined = True
+
+
+class ActivityHandlerTests(unittest.TestCase):
+    def test_opening_or_reading_a_file_does_not_count_as_activity(self) -> None:
+        activity = SimpleNamespace(record_activity=unittest.mock.Mock())
+        handler = ActivityHandler(activity)
+
+        handler.on_any_event(
+            SimpleNamespace(is_directory=False, event_type="opened")
+        )
+        handler.on_any_event(
+            SimpleNamespace(is_directory=False, event_type="closed_no_write")
+        )
+
+        activity.record_activity.assert_not_called()
+
+    def test_file_change_counts_as_activity(self) -> None:
+        activity = SimpleNamespace(record_activity=unittest.mock.Mock())
+        handler = ActivityHandler(activity)
+
+        handler.on_any_event(
+            SimpleNamespace(is_directory=False, event_type="modified")
+        )
+
+        activity.record_activity.assert_called_once_with()
+
+    def test_directory_events_are_ignored(self) -> None:
+        activity = SimpleNamespace(record_activity=unittest.mock.Mock())
+        handler = ActivityHandler(activity)
+
+        handler.on_any_event(
+            SimpleNamespace(is_directory=True, event_type="created")
+        )
+
+        activity.record_activity.assert_not_called()
 
 
 class ActivityClockIntegrationTests(unittest.TestCase):
@@ -62,14 +103,18 @@ class ActivityClockIntegrationTests(unittest.TestCase):
         activity_ticks: set[int],
         stop_at: int,
         initial_qi: int = 10,
+        deviation_threshold: int = 3,
+        recovery_seconds: int = 3,
+        idle_timeout: int = 121,
     ) -> tuple[dict, str]:
         clock = FakeClock()
         activity = ActivityClock(Path.cwd())
-        activity.observer = FakeObserver()
+        observer = FakeObserver()
+        activity.observer = observer
         activity.stop_event = FakeStopEvent(
             clock, activity, activity_ticks, stop_at
         )
-        state = {"total_qi": initial_qi, "cultivation_path": "Martial Artist"}
+        state = {"total_qi": initial_qi, "cultivation_path": "martial artist"}
         output = io.StringIO()
 
         with (
@@ -78,17 +123,21 @@ class ActivityClockIntegrationTests(unittest.TestCase):
             patch("qido.tracker.save_state"),
             patch("qido.tracker.maybe_encounter"),
             patch("qido.tracker.QI_INTERVAL_SECONDS", 2),
+            patch("qido.tracker.IDLE_TIMEOUT_SECONDS", idle_timeout),
             patch(
                 "qido.tracker.QiDeviation",
                 side_effect=lambda: QiDeviation(
-                    threshold_seconds=3,
-                    recovery_seconds=3,
+                    threshold_seconds=deviation_threshold,
+                    recovery_seconds=recovery_seconds,
                 ),
             ),
             redirect_stdout(output),
         ):
             activity.start()
 
+        self.assertTrue(observer.started)
+        self.assertTrue(observer.stopped)
+        self.assertTrue(observer.joined)
         return state, output.getvalue()
 
     def test_tracker_pauses_qi_and_resumes_after_five_minute_break(self) -> None:
@@ -114,6 +163,18 @@ class ActivityClockIntegrationTests(unittest.TestCase):
         self.assertEqual(state["total_qi"], 11)
         self.assertIn("[!!! QI DEVIATION !!!]", output)
         self.assertNotIn("[Qi Deviation Ended]", output)
+
+    def test_idle_time_stops_counting_until_activity_returns(self) -> None:
+        state, output = self.run_tracker(
+            activity_ticks={1, 2, 7, 8},
+            stop_at=9,
+            deviation_threshold=100,
+            idle_timeout=2,
+        )
+
+        # Six seconds are counted: four before idle and two after resuming.
+        self.assertEqual(state["total_qi"], 13)
+        self.assertIn("Time: 00:00:06", output)
 
 
 if __name__ == "__main__":
