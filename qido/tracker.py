@@ -10,7 +10,8 @@ from watchdog.observers import Observer
 from qido.storage import load_state, save_state
 
 IDLE_TIMEOUT_SECONDS = 5 * 60
-SAVE_INTERVAL_SECONDS = 60
+CHECK_INTERVAL_SECONDS = 1
+QI_INTERVAL_SECONDS = 60
 
 
 class ActivityHandler(FileSystemEventHandler):
@@ -44,19 +45,28 @@ class ActivityClock:
 
     def start(self) -> None:
         state = load_state()
+        active_seconds = 0.0
+        last_check = time.monotonic()
         self.observer.start()
 
         print(f"Monitoring: {self.project_dir}")
         print("Save or edit a file to begin accumulating Qi.")
-        print("Press Ctrl+C to stop. Your progress is saved every minute.\n")
+        print("Press Ctrl+C to stop. Qi is saved as each active minute is completed.\n")
 
         try:
-            while not self.stop_event.wait(SAVE_INTERVAL_SECONDS):
+            while not self.stop_event.wait(CHECK_INTERVAL_SECONDS):
                 now = time.monotonic()
+                elapsed = now - last_check
+                last_check = now
+
                 if (
                     self.last_activity is not None
                     and now - self.last_activity <= IDLE_TIMEOUT_SECONDS
                 ):
+                    active_seconds += elapsed
+
+                while active_seconds >= QI_INTERVAL_SECONDS:
+                    active_seconds -= QI_INTERVAL_SECONDS
                     state["total_qi"] = int(state.get("total_qi", 0)) + 1
                     save_state(state)
                     print(f"+1 Qi  |  Total Qi: {state['total_qi']}")
