@@ -8,6 +8,8 @@ Qido is a tiny coding activity tracker disguised as a cultivation journey. It wa
 
 Instead of staring at another productivity dashboard, cultivate your Qi one line at a time.
 
+**Status: early development, commands not yet available.**
+
 ## Cultivation Paths
 
 Choose the path that suits your journey. Both paths use the same Qi thresholds; only the realm names are different.
@@ -44,11 +46,13 @@ Inspired by the martial progression found in Murim stories.
 
 ## Getting Started
 
-Start cultivating in the directory you want to track:
+Once available, start cultivating in the directory you want to track:
 
 ```bash
 qido start
 ```
+
+On the first run, Qido will ask you to choose your cultivation path: **Cultivator** or **Martial Artist**. Your choice will be saved locally and reused in future sessions.
 
 Qido monitors the current working directory. Press `Ctrl+C` to stop the session.
 
