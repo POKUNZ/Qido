@@ -1,5 +1,6 @@
 """File activity monitoring and Qi accumulation."""
 
+import math
 import threading
 import time
 from pathlib import Path
@@ -89,7 +90,7 @@ class ActivityClock:
                 current_session_qi = int(state.get("total_qi", 0)) - starting_qi
                 remaining = QI_INTERVAL_SECONDS - active_seconds
                 timer = self.format_time(active_seconds)
-                countdown = self.format_time(remaining)
+                countdown = self.format_time(math.ceil(remaining))
                 print(
                     f"Active Time: {timer}  |  Session Qi: {current_session_qi}  "
                     f"|  Next Qi in: {countdown}",
