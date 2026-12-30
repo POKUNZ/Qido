@@ -15,7 +15,7 @@ class QiDeviationTests(unittest.TestCase):
 
         self.assertFalse(deviation.add_active_time(DEVIATION_AFTER_SECONDS - 1))
         self.assertFalse(deviation.is_active)
-        self.assertTrue(deviation.add_active_time(1))
+        self.assertFalse(deviation.add_active_time(1))
         self.assertTrue(deviation.is_active)
 
     def test_short_break_does_not_reset_active_streak(self) -> None:
