@@ -63,8 +63,11 @@ class FakeObserver:
 
 
 class ActivityHandlerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp_dir = unittest.mock.patch("qido.tracker.Path.resolve")
+
     def test_opening_or_reading_a_file_does_not_count_as_activity(self) -> None:
-        activity = SimpleNamespace(record_activity=Mock())
+        activity = SimpleNamespace(record_activity=Mock(), project_dir=Path.cwd())
         handler = ActivityHandler(activity)
 
         handler.on_any_event(
@@ -77,21 +80,76 @@ class ActivityHandlerTests(unittest.TestCase):
         activity.record_activity.assert_not_called()
 
     def test_file_change_counts_as_activity(self) -> None:
-        activity = SimpleNamespace(record_activity=Mock())
+        activity = SimpleNamespace(record_activity=Mock(), project_dir=Path.cwd())
         handler = ActivityHandler(activity)
 
         handler.on_any_event(
-            SimpleNamespace(is_directory=False, event_type="modified")
+            SimpleNamespace(
+                is_directory=False,
+                event_type="modified",
+                src_path=str(Path.cwd() / "main.py"),
+            )
         )
 
         activity.record_activity.assert_called_once_with()
 
-    def test_directory_events_are_ignored(self) -> None:
-        activity = SimpleNamespace(record_activity=unittest.mock.Mock())
+
+    def test_changes_inside_ignored_directories_do_not_count(self) -> None:
+        activity = SimpleNamespace(record_activity=Mock(), project_dir=Path.cwd())
+        handler = ActivityHandler(activity)
+
+        for directory in (".git", ".qido", "node_modules", ".venv", "venv", "__pycache__"):
+            with self.subTest(directory=directory):
+                handler.on_any_event(
+                    SimpleNamespace(
+                        is_directory=False,
+                        event_type="modified",
+                        src_path=str(Path.cwd() / directory / "generated.py"),
+                    )
+                )
+
+        activity.record_activity.assert_not_called()
+
+    def test_move_into_project_from_ignored_directory_counts(self) -> None:
+        activity = SimpleNamespace(record_activity=Mock(), project_dir=Path.cwd())
         handler = ActivityHandler(activity)
 
         handler.on_any_event(
-            SimpleNamespace(is_directory=True, event_type="created")
+            SimpleNamespace(
+                is_directory=False,
+                event_type="moved",
+                src_path=str(Path.cwd() / "node_modules" / "package" / "file.js"),
+                dest_path=str(Path.cwd() / "src" / "file.js"),
+            )
+        )
+
+        activity.record_activity.assert_called_once_with()
+
+    def test_move_into_ignored_directory_does_not_count(self) -> None:
+        activity = SimpleNamespace(record_activity=Mock(), project_dir=Path.cwd())
+        handler = ActivityHandler(activity)
+
+        handler.on_any_event(
+            SimpleNamespace(
+                is_directory=False,
+                event_type="moved",
+                src_path=str(Path.cwd() / "src" / "file.js"),
+                dest_path=str(Path.cwd() / "node_modules" / "file.js"),
+            )
+        )
+
+        activity.record_activity.assert_not_called()
+
+    def test_directory_events_are_ignored(self) -> None:
+        activity = SimpleNamespace(record_activity=unittest.mock.Mock(), project_dir=Path.cwd())
+        handler = ActivityHandler(activity)
+
+        handler.on_any_event(
+            SimpleNamespace(
+                is_directory=True,
+                event_type="created",
+                src_path=str(Path.cwd() / "src"),
+            )
         )
 
         activity.record_activity.assert_not_called()
