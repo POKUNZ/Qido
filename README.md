@@ -44,17 +44,40 @@ Inspired by the martial progression found in Murim stories.
 | 40,000–79,999 | Life and Death Realm |
 | 80,000+ | Nature Realm |
 
-## Getting Started
+## Installation
 
-Clone the repository and install Qido in a Python virtual environment:
+Qido is currently in development and has not yet been published on PyPI.
 
-```powershell
+Installation through `pip` or `pipx` will be available in a future release.
+
+For now, you can clone this repository and install Qido locally in editable mode.
+
+```bash
 git clone https://github.com/POKUNZ/Qido.git
 cd Qido
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
+python -m venv .venv
+```
+
+Activate the virtual environment:
+
+**Windows (PowerShell):**
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS:**
+
+```bash
+source .venv/bin/activate
+```
+
+Install Qido and its dependencies:
+
+```bash
 python -m pip install -e .
 ```
+
 
 Start cultivating in the project directory you want to track:
 
