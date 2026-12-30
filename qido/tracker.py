@@ -8,6 +8,7 @@ from pathlib import Path
 from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
+from qido.encounters import maybe_encounter
 from qido.storage import load_state, save_state
 
 IDLE_TIMEOUT_SECONDS = 2 * 60 + 1
@@ -88,6 +89,7 @@ class ActivityClock:
                     first_qi = int(state["total_qi"]) - qi_earned + 1
                     for earned_index in range(qi_earned):
                         print(f"\n+1 Qi  |  Total Qi: {first_qi + earned_index}")
+                        maybe_encounter()
 
                 current_session_qi = int(state.get("total_qi", 0)) - starting_qi
                 remaining = QI_INTERVAL_SECONDS - active_seconds
