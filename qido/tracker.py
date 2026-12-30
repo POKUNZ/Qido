@@ -15,16 +15,17 @@ from qido.storage import load_state, save_state
 IDLE_TIMEOUT_SECONDS = 2 * 60 + 1
 CHECK_INTERVAL_SECONDS = 1
 QI_INTERVAL_SECONDS = 60
+ACTIVITY_EVENT_TYPES = {"created", "modified", "deleted", "moved", "closed"}
 
 
 class ActivityHandler(FileSystemEventHandler):
-    """Record file-system events as coding activity."""
+    """Record file changes that reasonably indicate coding activity."""
 
     def __init__(self, activity: "ActivityClock") -> None:
         self.activity = activity
 
     def on_any_event(self, event: FileSystemEvent) -> None:
-        if event.is_directory:
+        if event.is_directory or event.event_type not in ACTIVITY_EVENT_TYPES:
             return
         self.activity.record_activity()
 
@@ -55,20 +56,26 @@ class ActivityClock:
 
     def start(self) -> None:
         state = load_state()
-        starting_qi = int(state.get("total_qi", 0))
+        starting_qi = state["total_qi"]
         active_seconds = 0.0
         session_active_seconds = 0.0
         last_check = time.monotonic()
         last_activity_seen: float | None = None
         qi_deviation = QiDeviation()
-        self.observer.start()
-
-        print(f"\n[{self.project_dir.name} Sect]")
-        print(f"Monitoring: {self.project_dir}")
-        print("Save or edit a file to begin accumulating Qi.")
-        print("Press Ctrl+C to stop. Progress is saved after each Qi is earned.\n")
+        observer_started = False
 
         try:
+            self.observer.start()
+            observer_started = True
+
+            print(f"\n[{self.project_dir.name} Sect]")
+            print(f"Monitoring: {self.project_dir}")
+            print("Save or edit a file to begin accumulating Qi.")
+            print(
+                "Press Ctrl+C to stop. "
+                "Progress is saved after each Qi is earned.\n"
+            )
+
             while not self.stop_event.wait(CHECK_INTERVAL_SECONDS):
                 now = time.monotonic()
                 elapsed = now - last_check
@@ -101,12 +108,12 @@ class ActivityClock:
                 qi_earned = 0
                 while active_seconds >= QI_INTERVAL_SECONDS:
                     active_seconds -= QI_INTERVAL_SECONDS
-                    state["total_qi"] = int(state.get("total_qi", 0)) + 1
+                    state["total_qi"] += 1
                     qi_earned += 1
 
                 if qi_earned:
                     save_state(state)
-                    first_qi = int(state["total_qi"]) - qi_earned + 1
+                    first_qi = state["total_qi"] - qi_earned + 1
                     for earned_index in range(qi_earned):
                         print(f"\n+1 Qi  |  Total Qi: {first_qi + earned_index}")
                         maybe_encounter()
@@ -118,7 +125,7 @@ class ActivityClock:
                         "Qi accumulation is paused. Take a break of at least 5 minutes."
                     )
 
-                current_session_qi = int(state.get("total_qi", 0)) - starting_qi
+                current_session_qi = state["total_qi"] - starting_qi
                 remaining = QI_INTERVAL_SECONDS - active_seconds
                 session_timer = self.format_time(session_active_seconds)
                 countdown = (
@@ -136,7 +143,8 @@ class ActivityClock:
             print("\n\nStopping Qido...")
         finally:
             self.stop_event.set()
-            self.observer.stop()
-            self.observer.join()
+            if observer_started:
+                self.observer.stop()
+                self.observer.join()
             save_state(state)
             print(f"Progress saved. Total Qi: {state['total_qi']}")
