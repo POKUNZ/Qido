@@ -14,10 +14,10 @@ A quick look at your cultivation progress with `qido status`:
 
 ```text
   ___  _     _
- / _ \\(_) __| | ___
-| | | | |/ _` |/ _ \\
+ / _ \(_) __| | ___
+| | | | |/ _` |/ _ \
 | |_| | | (_| | (_) |
- \\__\\_\\_|\\__,_|\\___/
+ \__\_\_|\__,_|\___/
 
   Your coding journey, measured in Qi.
 
