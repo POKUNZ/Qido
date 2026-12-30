@@ -74,11 +74,17 @@ class ActivityClock:
                 ):
                     active_seconds += elapsed
 
+                qi_earned = 0
                 while active_seconds >= QI_INTERVAL_SECONDS:
                     active_seconds -= QI_INTERVAL_SECONDS
                     state["total_qi"] = int(state.get("total_qi", 0)) + 1
+                    qi_earned += 1
+
+                if qi_earned:
                     save_state(state)
-                    print(f"\n+1 Qi  |  Total Qi: {state['total_qi']}")
+                    first_qi = int(state["total_qi"]) - qi_earned + 1
+                    for earned_index in range(qi_earned):
+                        print(f"\n+1 Qi  |  Total Qi: {first_qi + earned_index}")
 
                 current_session_qi = int(state.get("total_qi", 0)) - starting_qi
                 remaining = QI_INTERVAL_SECONDS - active_seconds
