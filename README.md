@@ -78,12 +78,14 @@ Install Qido and its dependencies:
 python -m pip install -e .
 ```
 
-
-Start cultivating in the project directory you want to track:
+After installation, navigate to the project directory you want Qido to monitor:
 
 ```powershell
+cd path\to\your\project
 qido start
 ```
+
+Qido will monitor the current working directory, so make sure you navigate to the correct project folder before starting a session.
 
 On the first run, Qido will ask you to choose your cultivation path: **Cultivator** or **Martial Artist**. Your choice will be saved locally and reused in future sessions.
 
