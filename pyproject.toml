@@ -5,12 +5,31 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "qido"
 version = "0.1.0"
-description = "A coding activity tracker disguised as a cultivation journey."
+description = "A lightweight coding activity tracker with a cultivation-inspired CLI."
 readme = "README.md"
 requires-python = ">=3.10"
+keywords = ["coding", "productivity", "activity-tracker", "cli", "cultivation"]
 dependencies = [
     "watchdog>=4.0",
 ]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/POKUNZ/Qido"
+Repository = "https://github.com/POKUNZ/Qido"
+Issues = "https://github.com/POKUNZ/Qido/issues"
 
 [project.scripts]
 qido = "qido.cli:main"
