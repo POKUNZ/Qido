@@ -8,6 +8,37 @@ Qido is a lightweight coding activity tracker with a cultivation-inspired CLI ex
 
 Instead of staring at another productivity dashboard, cultivate your Qi one line at a time.
 
+### Example Output
+
+A quick look at your cultivation progress with `qido status`:
+
+```text
+  ___  _     _
+ / _ \\(_) __| | ___
+| | | | |/ _` |/ _ \\
+| |_| | | (_| | (_) |
+ \\__\\_\\_|\\__,_|\\___/
+
+  Your coding journey, measured in Qi.
+
+  Total Qi: 128
+  Path: Cultivator
+  Realm: Foundation Establishment
+  Next Realm: Core Formation (Golden Core)
+  Qi to Next Realm: 372 (at 500 total Qi)
+  Cultivation Progress: 2 / 9
+
+  [1] Qi Refining
+  [2] Foundation Establishment  <-- You are here
+  [3] Core Formation (Golden Core)
+  [4] Nascent Soul
+  [5] Soul Formation
+  [6] Void Refinement
+  [7] Body Integration
+  [8] Mahayana
+  [9] Tribulation Transcendence
+```
+
 **Status: Heavy development.** Core tracking, cultivation progression, Elder Encounters, and Qi Deviation are implemented, but the project is still actively evolving. Automated tests cover cultivation progression, local storage, CLI behavior, and tracker timing. Passing tests do not yet mean that all real-world tracking edge cases have been resolved.
 
 ## Cultivation Paths
@@ -89,7 +120,7 @@ Qido will monitor the current working directory, so make sure you navigate to th
 
 On the first run, Qido will ask you to choose your cultivation path: **Cultivator** or **Martial Artist**. Your choice will be saved locally and reused in future sessions.
 
-Qido monitors the current working directory. Press `Ctrl+C` to stop the session.
+Press `Ctrl+C` to stop the session.
 
 ## CLI Commands
 
@@ -111,12 +142,6 @@ Qido monitors the current working directory. Press `Ctrl+C` to stop the session.
 File-system events are activity signals, not a perfect measurement of keyboard time. Work that does not change files may not be counted, while changes made by AI coding agents can count as activity too. The sect has a sense of humor about this:
 
 > The disciple has summoned a spirit beast to assist in cultivation. The sect shall not question its contribution.
-
-## Development Notes
-
-Qido is still under heavy development, and tracking accuracy has known limitations. At the moment, activity inside generated, dependency, virtual-environment, and version-control directories (such as `.git`, `node_modules`, `.venv`, `venv`, and `__pycache__`) may be counted as project activity. This can result in Qi being awarded for background file changes rather than direct coding work.
-
-Ignoring these directories is a known improvement that has not yet been implemented. Until then, treat Qi totals as an approximation of detected file activity, not a precise measure of coding time.
 
 ## Elder Encounters
 
@@ -140,18 +165,6 @@ Cultivation requires balance. During a tracking session, Qido monitors how long 
 Qi Deviation uses the same file-activity signals as the main tracker, so it cannot reliably distinguish a real rest from a period in which you simply did not save or change files.
 
 Take a proper break before continuing your journey. Even cultivators need to rest.
-
-## Current Scope
-
-Qido intentionally focuses on:
-
-1. Monitoring file activity in the current project directory.
-2. Calculating detected active time and accumulating Qi.
-3. Saving progress locally in JSON.
-4. Displaying total Qi and cultivation progress through the CLI.
-5. Supporting two cultivation paths with distinct realm names.
-6. Adding atmosphere through ASCII art and random Elder Encounters.
-7. Encouraging breaks through Qi Deviation.
 
 ## Running Tests
 
