@@ -5,7 +5,7 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from qido.deviation import QiDeviation
 from qido.tracker import ActivityClock, ActivityHandler
@@ -77,7 +77,7 @@ class ActivityHandlerTests(unittest.TestCase):
         activity.record_activity.assert_not_called()
 
     def test_file_change_counts_as_activity(self) -> None:
-        activity = SimpleNamespace(record_activity=unittest.mock.Mock())
+        activity = SimpleNamespace(record_activity=Mock())
         handler = ActivityHandler(activity)
 
         handler.on_any_event(
