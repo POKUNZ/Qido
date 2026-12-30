@@ -94,8 +94,8 @@ class ActivityClock:
                 session_timer = self.format_time(session_active_seconds)
                 countdown = self.format_time(math.ceil(remaining))
                 print(
-                    f"Coding Time: {session_timer}  |  Session Qi: {current_session_qi}  "
-                    f"|  Next Qi in: {countdown}",
+                    f"Time: {session_timer} | Qi: {current_session_qi} "
+                    f"| Next: {countdown}",
                     end="\r",
                     flush=True,
                 )
