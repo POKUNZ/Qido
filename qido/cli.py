@@ -8,6 +8,15 @@ from qido.storage import load_state, save_state
 from qido.tracker import ActivityClock
 
 
+QIDO_BANNER = r"""
+  ____  _     ___  ___
+ / __ \(_)___/ _ \/ _ \
+| |  | | / __/ | | | | |
+| |__| | \__ \ |_| | |_| |
+ \___\_\___/\___/\___/
+"""
+
+
 def choose_path() -> str:
     """Ask the user to choose a cultivation path on first launch."""
     print("Choose your path:\n")
@@ -43,7 +52,7 @@ def show_status() -> None:
     total_qi = int(state.get("total_qi", 0))
     path = state.get("cultivation_path")
 
-    print("\n       Q I D O")
+    print(QIDO_BANNER)
     print("  Your coding journey, measured in Qi.\n")
     print(f"  Total Qi: {total_qi}")
 
