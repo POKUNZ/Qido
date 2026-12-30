@@ -4,11 +4,11 @@
 
 > The path to immortality is long. So is the path to finishing that one project you started three months ago.
 
-Qido is a tiny coding activity tracker disguised as a cultivation journey. It watches changes in your project files, turns active coding time into Qi, and lets you progress through cultivation realms.
+Qido is a lightweight coding activity tracker with a cultivation-inspired CLI experience. It watches changes in your project files, turns detected active coding time into Qi, and lets you progress through cultivation realms.
 
 Instead of staring at another productivity dashboard, cultivate your Qi one line at a time.
 
-**Status: early development. The first CLI commands are implemented; testing is in progress.**
+**Status: Early development. Core tracking, cultivation progression, and Elder Encounters are implemented. Qi Deviation is planned and not yet implemented.**
 
 ## Cultivation Paths
 
@@ -46,12 +46,19 @@ Inspired by the martial progression found in Murim stories.
 
 ## Getting Started
 
-Install Qido from the repository in your Python environment, then start cultivating in the directory you want to track:
+Clone the repository and install Qido in a Python virtual environment:
 
 ```powershell
+git clone https://github.com/POKUNZ/Qido.git
+cd Qido
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e .
+```
+
+Start cultivating in the project directory you want to track:
+
+```powershell
 qido start
 ```
 
@@ -59,65 +66,57 @@ On the first run, Qido will ask you to choose your cultivation path: **Cultivato
 
 Qido monitors the current working directory. Press `Ctrl+C` to stop the session.
 
-Check your cultivation progress at any time:
+## CLI Commands
 
-```bash
-qido status
-```
+| Command | Description |
+|---|---|
+| `qido start` | Start tracking coding activity in the current directory. |
+| `qido status` | Display your total Qi, cultivation path, current realm, and progress toward the next realm. |
+| `qido path` | Change your cultivation path. Your accumulated Qi is preserved. |
 
 ## How It Works
 
-- **File activity:** Qido watches project files for changes to detect coding activity.
-- **Qi accumulation:** Every active coding minute earns **1 Qi**.
-- **Idle time:** Periods of more than 5 minutes without detected file activity are excluded.
-- **Persistent progress:** Qido saves progress to local JSON storage every minute, not only when the session is stopped. If the terminal closes unexpectedly or the laptop shuts down, previously saved Qi will remain.
+- **File activity:** Qido watches the current project directory for file-system changes. Saving or editing a file counts as detected activity; simply opening or reading a file does not.
+- **Qi accumulation:** Every 60 seconds of detected active coding time earns **1 Qi**.
+- **Idle detection:** If no file activity is detected for approximately 2 minutes, the tracker stops counting active time. Activity resumes when another file-system change is detected.
+- **Session timer:** The CLI displays the elapsed session time, Qi earned in the current session, and the countdown to the next Qi.
+- **Persistent progress:** Qido saves progress locally as Qi is earned and when the session stops, so previously saved progress remains available between sessions.
 - **Local-first:** Your progress is stored locally. No account or cloud service is required.
 
 Because activity is detected through file changes, work performed by AI coding agents may also generate Qi. The sect has a sense of humor about this:
 
 > The disciple has summoned a spirit beast to assist in cultivation. The sect shall not question its contribution.
 
+## Elder Encounters
+
+Cultivation can bring unexpected encounters. Whenever Qido awards 1 Qi, it has a **1-in-7 chance** to trigger an Elder Encounter.
+
+- Each encounter displays a short ASCII animation of a disciple climbing a mountain.
+- An elder then shares one randomly selected line from a collection of **60 unique messages**.
+- Encounters are purely for atmosphere and do not award bonus Qi.
+
+A little wisdom for the journey, without changing the measure of your progress.
+
 ## Qi Deviation
 
-Cultivation requires balance. The planned Qi Deviation mechanic will stop Qi accumulation if you go **3 consecutive hours** without taking a break of at least **5 minutes**. This mechanic is not implemented in the current early build yet.
+Cultivation requires balance. The planned Qi Deviation mechanic will detect an extended stretch of work without a sufficient break. The current design is to trigger after **3 consecutive hours** without a break of at least **5 minutes**, then pause Qi accumulation until the disciple has rested.
+
+**This mechanic is not implemented yet.** Its behavior and break detection will be tested before it is documented as an active feature.
 
 Take a proper break before continuing your journey. Even cultivators need to rest.
 
-## The CLI Experience
-
-The initial CLI experience will include a simple status display, ASCII banners, and occasional messages from senior cultivators.
-
-Example status display:
-
-```text
-       QIDO ☯
-  Your coding journey, measured in Qi.
-
-  Current Realm : Qi Refining
-  Total Qi      : 42
-  Path          : Cultivator
-```
-
-When Qi Deviation occurs, the display will make it clear:
-
-```text
-  !!! QI DEVIATION !!!
-
-  Your cultivation has become unstable.
-  Take a break, disciple.
-```
-
 ## Initial Scope
 
-Qido is intentionally small. The first version focuses on:
+Qido is intentionally small. Its current scope focuses on:
 
 1. Monitoring file activity in the current project directory.
-2. Calculating active coding minutes and accumulating Qi.
+2. Calculating detected active coding time and accumulating Qi.
 3. Saving progress locally in JSON.
-4. Displaying total Qi and the current realm through `qido status`.
-5. Adding a little personality through ASCII art, random elder messages, and Qi Deviation.
+4. Displaying total Qi and cultivation progress through the CLI.
+5. Supporting two cultivation paths with distinct realm names.
+6. Adding a little personality through ASCII art and random Elder Encounters.
 
-The project is designed with separate modules for tracking, Qi calculation, storage, and presentation without unnecessary complexity.
+Qi Deviation is the next planned core feature.
 
 ## Future Ideas
 
@@ -128,7 +127,7 @@ Possible additions for later versions:
 - Editor integrations.
 - More cultivation flavor and visual feedback.
 
-These are ideas for the future, not requirements for the initial version.
+These are ideas for the future, not requirements for the current scope.
 
 ## Inspirations
 
