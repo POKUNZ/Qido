@@ -142,7 +142,7 @@ def main() -> None:
         elif args.command == "path":
             change_path()
     except RuntimeError as error:
-        parser.exit(1, f"qido: error: {error}\\n")
+        parser.exit(1, f"qido: error: {error}\n")
 
 
 if __name__ == "__main__":
