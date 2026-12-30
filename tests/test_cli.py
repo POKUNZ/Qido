@@ -27,9 +27,9 @@ class CliTests(unittest.TestCase):
         self.assertIn("Qi to Next Realm: 375", output.getvalue())
 
     def test_status_banner_uses_single_backslashes(self) -> None:
-        self.assertIn(" / _ \\\\(_) __| | ___", cli.QIDO_BANNER)
-        self.assertNotIn("\\\\", cli.QIDO_BANNER)
-
+        backslash = chr(92)
+        self.assertIn(f" / _ {backslash}(_) __| | ___", cli.QIDO_BANNER)
+        self.assertNotIn(backslash * 2, cli.QIDO_BANNER)
     def test_path_change_preserves_total_qi(self) -> None:
         output = io.StringIO()
         state = {"total_qi": 250, "cultivation_path": "cultivator"}
