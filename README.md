@@ -123,6 +123,16 @@ Qido is intentionally small. Its current scope focuses on:
 
 Qi Deviation is the next planned core feature.
 
+## Running Tests
+
+Qido uses Python's built-in `unittest` framework for its automated tests. From the repository root, run:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+The Qi Deviation tests simulate elapsed work and break durations, so they do not require waiting for real hours.
+
 ## Future Ideas
 
 Possible additions for later versions:
