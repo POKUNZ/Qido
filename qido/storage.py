@@ -63,7 +63,7 @@ def save_state(state: dict[str, Any]) -> None:
     try:
         with temporary_file.open("w", encoding="utf-8") as file:
             json.dump(normalized, file, indent=2)
-            file.write("\\n")
+            file.write("\n")
             file.flush()
 
         temporary_file.replace(STATE_FILE)
