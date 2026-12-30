@@ -9,11 +9,11 @@ from qido.tracker import ActivityClock
 
 
 QIDO_BANNER = r"""
-  ____  _     ___  ___
- / __ \(_)___/ _ \/ _ \
-| |  | | / __/ | | | | |
-| |__| | \__ \ |_| | |_| |
- \___\_\___/\___/\___/
+  QQQQ   IIIII  DDDD   OOOO
+ Q    Q    I    D   D O    O
+ Q    Q    I    D   D O    O
+ Q   QQ    I    D   D O    O
+  QQQ Q  IIIII  DDDD   OOOO
 """
 
 
