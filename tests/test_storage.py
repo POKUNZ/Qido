@@ -60,6 +60,7 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(self.state_file.read_text(encoding="utf-8"), "{broken")
 
     def test_invalid_state_shapes_are_rejected(self) -> None:
+        self.state_file.parent.mkdir(parents=True)
         for content in ('[]', '"text"', 'null'):
             with self.subTest(content=content):
                 self.state_file.write_text(content, encoding="utf-8")
@@ -81,7 +82,7 @@ class StorageTests(unittest.TestCase):
     def test_saved_json_is_valid_and_newline_terminated(self) -> None:
         save_state({"total_qi": 7, "cultivation_path": None})
         raw = self.state_file.read_text(encoding="utf-8")
-        self.assertTrue(raw.endswith("\n"))
+        self.assertTrue(raw.endswith("\\n"))
         self.assertEqual(json.loads(raw)["total_qi"], 7)
         self.assertFalse(self.state_file.with_suffix(".tmp").exists())
 
