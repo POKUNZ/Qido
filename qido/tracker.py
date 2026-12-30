@@ -40,18 +40,27 @@ class ActivityClock:
             recursive=True,
         )
 
+    @staticmethod
+    def format_time(seconds: float) -> str:
+        total_seconds = max(0, int(seconds))
+        hours, remainder = divmod(total_seconds, 3600)
+        minutes, seconds = divmod(remainder, 60)
+        return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
     def record_activity(self) -> None:
         self.last_activity = time.monotonic()
 
     def start(self) -> None:
         state = load_state()
+        starting_qi = int(state.get("total_qi", 0))
         active_seconds = 0.0
         last_check = time.monotonic()
         self.observer.start()
 
+        print(f"\n[{self.project_dir.name} Sect]")
         print(f"Monitoring: {self.project_dir}")
         print("Save or edit a file to begin accumulating Qi.")
-        print("Press Ctrl+C to stop. Qi is saved as each active minute is completed.\n")
+        print("Press Ctrl+C to stop. Progress is saved after each Qi is earned.\n")
 
         try:
             while not self.stop_event.wait(CHECK_INTERVAL_SECONDS):
@@ -69,12 +78,24 @@ class ActivityClock:
                     active_seconds -= QI_INTERVAL_SECONDS
                     state["total_qi"] = int(state.get("total_qi", 0)) + 1
                     save_state(state)
-                    print(f"+1 Qi  |  Total Qi: {state['total_qi']}")
+                    print(f"\n+1 Qi  |  Total Qi: {state['total_qi']}")
+
+                current_session_qi = int(state.get("total_qi", 0)) - starting_qi
+                remaining = QI_INTERVAL_SECONDS - active_seconds
+                timer = self.format_time(active_seconds)
+                countdown = self.format_time(remaining)
+                print(
+                    f"Active Time: {timer}  |  Session Qi: {current_session_qi}  "
+                    f"|  Next Qi in: {countdown}",
+                    end="\r",
+                    flush=True,
+                )
         except KeyboardInterrupt:
-            print("\nStopping Qido...")
+            print("\n\nStopping Qido...")
         finally:
             self.stop_event.set()
             self.observer.stop()
             self.observer.join()
             save_state(state)
             print(f"Progress saved. Total Qi: {state['total_qi']}")
+
