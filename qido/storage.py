@@ -25,7 +25,9 @@ def validate_state(state: Any) -> dict[str, Any]:
             f"Invalid total_qi in {STATE_FILE}: expected a non-negative integer."
         )
 
-    if cultivation_path is not None and cultivation_path not in PATHS:
+    if cultivation_path is not None and (
+        not isinstance(cultivation_path, str) or cultivation_path not in PATHS
+    ):
         raise RuntimeError(
             f"Invalid cultivation_path in {STATE_FILE}: "
             "expected 'cultivator', 'martial artist', or null."
