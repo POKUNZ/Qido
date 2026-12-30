@@ -69,7 +69,8 @@ def show_mountain_ascent() -> None:
         line = lines[row]
         if column >= len(line):
             line = line.ljust(column + 1)
-        lines[row] = line[:column] + "@" + line[column + 1:]
+        sprite = "o/" if frame % 2 == 0 else "o\\"
+        lines[row] = line[:column - 1] + sprite + line[column + 1:]
         if frame == 0:
             print("\n[The mountain path]")
         else:
