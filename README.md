@@ -185,6 +185,12 @@ Qido takes inspiration from cultivation and martial-arts fiction:
 
 Qido does not recreate their stories or characters. It only borrows the spirit of cultivation fiction and brings it into the coding journey.
 
+## License
+
+Qido is licensed under the [MIT License](LICENSE).
+
+---
+
 ## Design Philosophy
 
 - Keep it lightweight.
