@@ -8,7 +8,7 @@ Qido is a tiny coding activity tracker disguised as a cultivation journey. It wa
 
 Instead of staring at another productivity dashboard, cultivate your Qi one line at a time.
 
-**Status: early development, commands not yet available.**
+**Status: early development. The first CLI commands are implemented; testing is in progress.**
 
 ## Cultivation Paths
 
@@ -46,9 +46,12 @@ Inspired by the martial progression found in Murim stories.
 
 ## Getting Started
 
-Once available, start cultivating in the directory you want to track:
+Install Qido from the repository in your Python environment, then start cultivating in the directory you want to track:
 
-```bash
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e .
 qido start
 ```
 
@@ -76,7 +79,7 @@ Because activity is detected through file changes, work performed by AI coding a
 
 ## Qi Deviation
 
-Cultivation requires balance. If you go **3 consecutive hours** without taking a break of at least **5 minutes**, Qi accumulation stops.
+Cultivation requires balance. The planned Qi Deviation mechanic will stop Qi accumulation if you go **3 consecutive hours** without taking a break of at least **5 minutes**. This mechanic is not implemented in the current early build yet.
 
 Take a proper break before continuing your journey. Even cultivators need to rest.
 
