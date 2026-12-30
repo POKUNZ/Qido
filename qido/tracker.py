@@ -10,7 +10,7 @@ from watchdog.observers import Observer
 
 from qido.storage import load_state, save_state
 
-IDLE_TIMEOUT_SECONDS = 2 * 60
+IDLE_TIMEOUT_SECONDS = 2 * 60 + 1
 CHECK_INTERVAL_SECONDS = 1
 QI_INTERVAL_SECONDS = 60
 
