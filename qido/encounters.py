@@ -31,7 +31,7 @@ ELDER_MESSAGES = [
     "An elder offers a rare compliment: 'You returned to the work. That matters more than you think.'",
     "From the courtyard comes a reminder: 'A good craft is built through attention, not haste.'",
     "An elder murmurs, 'Know what your code does, and know why it does it.'",
-    "A travelling cultivator grins. '今日's breakthrough may simply be understanding yesterday's mistake.'",
+    "A travelling cultivator grins. 'Today's breakthrough may simply be understanding yesterday's mistake.'",
     "An old voice says, 'Protect your focus. The world is full of techniques that lead nowhere.'",
     "The elder of the eastern hall advises, 'Finish a small task well before gathering ten new ones.'",
     "A mysterious figure disappears after saying, 'The best tool is the one that helps you think clearly.'",
