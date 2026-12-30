@@ -65,6 +65,16 @@ def show_status() -> None:
         )
         print(f"  Path: {path_name}")
         print(f"  Realm: {realms[current_index][1]}")
+
+        if current_index + 1 < len(realms):
+            next_threshold, next_realm = realms[current_index + 1]
+            qi_needed = next_threshold - total_qi
+            print(f"  Next Realm: {next_realm}")
+            print(f"  Qi to Next Realm: {qi_needed} (at {next_threshold} total Qi)")
+        else:
+            print("  Next Realm: Highest Realm Reached")
+            print("  Qi to Next Realm: —")
+
         print(f"  Cultivation Progress: {current_index + 1} / {len(realms)}\n")
         for index, (_, realm) in enumerate(realms):
             marker = "  <-- You are here" if index == current_index else ""
