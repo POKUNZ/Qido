@@ -8,7 +8,7 @@ Qido is a lightweight coding activity tracker with a cultivation-inspired CLI ex
 
 Instead of staring at another productivity dashboard, cultivate your Qi one line at a time.
 
-**Status: Early development. Core tracking, cultivation progression, Elder Encounters, and Qi Deviation are implemented. Automated tests cover cultivation progression, local storage, CLI behavior, and tracker timing.**
+**Status: Heavy development.** Core tracking, cultivation progression, Elder Encounters, and Qi Deviation are implemented, but the project is still actively evolving. Automated tests cover cultivation progression, local storage, CLI behavior, and tracker timing. Passing tests do not yet mean that all real-world tracking edge cases have been resolved.
 
 ## Cultivation Paths
 
@@ -111,6 +111,12 @@ Qido monitors the current working directory. Press `Ctrl+C` to stop the session.
 File-system events are activity signals, not a perfect measurement of keyboard time. Work that does not change files may not be counted, while changes made by AI coding agents can count as activity too. The sect has a sense of humor about this:
 
 > The disciple has summoned a spirit beast to assist in cultivation. The sect shall not question its contribution.
+
+## Development Notes
+
+Qido is still under heavy development, and tracking accuracy has known limitations. At the moment, activity inside generated, dependency, virtual-environment, and version-control directories (such as `.git`, `node_modules`, `.venv`, `venv`, and `__pycache__`) may be counted as project activity. This can result in Qi being awarded for background file changes rather than direct coding work.
+
+Ignoring these directories is a known improvement that has not yet been implemented. Until then, treat Qi totals as an approximation of detected file activity, not a precise measure of coding time.
 
 ## Elder Encounters
 
