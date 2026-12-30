@@ -15,6 +15,7 @@ from qido.storage import load_state, save_state
 IDLE_TIMEOUT_SECONDS = 2 * 60 + 1
 CHECK_INTERVAL_SECONDS = 1
 QI_INTERVAL_SECONDS = 60
+IGNORED_DIRS = {".git", ".qido", "node_modules", ".venv", "venv", "__pycache__"}
 ACTIVITY_EVENT_TYPES = {"created", "modified", "deleted", "moved", "closed"}
 
 
@@ -24,9 +25,29 @@ class ActivityHandler(FileSystemEventHandler):
     def __init__(self, activity: "ActivityClock") -> None:
         self.activity = activity
 
+    def _is_ignored_path(self, path: str) -> bool:
+        try:
+            relative_parts = Path(path).resolve(strict=False).relative_to(
+                self.activity.project_dir
+            ).parts
+        except (OSError, ValueError):
+            return False
+        return bool(IGNORED_DIRS.intersection(relative_parts))
+
     def on_any_event(self, event: FileSystemEvent) -> None:
         if event.is_directory or event.event_type not in ACTIVITY_EVENT_TYPES:
             return
+
+        # For moved files, use the destination: moving a file out of an
+        # ignored directory and into the project should count as activity.
+        event_path = (
+            getattr(event, "dest_path", None)
+            if event.event_type == "moved"
+            else getattr(event, "src_path", None)
+        )
+        if event_path and self._is_ignored_path(event_path):
+            return
+
         self.activity.record_activity()
 
 
