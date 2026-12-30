@@ -121,7 +121,11 @@ class ActivityClock:
                 current_session_qi = int(state.get("total_qi", 0)) - starting_qi
                 remaining = QI_INTERVAL_SECONDS - active_seconds
                 session_timer = self.format_time(session_active_seconds)
-                countdown = "PAUSED" if qi_deviation.is_active else self.format_time(math.ceil(remaining))
+                countdown = (
+                    "PAUSED"
+                    if qi_deviation.is_active
+                    else self.format_time(math.ceil(remaining))
+                )
                 print(
                     f"Time: {session_timer} | Qi: {current_session_qi} "
                     f"| Next: {countdown}",
