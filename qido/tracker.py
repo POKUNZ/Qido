@@ -55,6 +55,7 @@ class ActivityClock:
         state = load_state()
         starting_qi = int(state.get("total_qi", 0))
         active_seconds = 0.0
+        session_active_seconds = 0.0
         last_check = time.monotonic()
         self.observer.start()
 
@@ -74,6 +75,7 @@ class ActivityClock:
                     and now - self.last_activity <= IDLE_TIMEOUT_SECONDS
                 ):
                     active_seconds += elapsed
+                    session_active_seconds += elapsed
 
                 qi_earned = 0
                 while active_seconds >= QI_INTERVAL_SECONDS:
@@ -89,10 +91,10 @@ class ActivityClock:
 
                 current_session_qi = int(state.get("total_qi", 0)) - starting_qi
                 remaining = QI_INTERVAL_SECONDS - active_seconds
-                timer = self.format_time(active_seconds)
+                session_timer = self.format_time(session_active_seconds)
                 countdown = self.format_time(math.ceil(remaining))
                 print(
-                    f"Active Time: {timer}  |  Session Qi: {current_session_qi}  "
+                    f"Coding Time: {session_timer}  |  Session Qi: {current_session_qi}  "
                     f"|  Next Qi in: {countdown}",
                     end="\r",
                     flush=True,
