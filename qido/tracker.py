@@ -1,4 +1,4 @@
-""""File activity monitoring and Qi accumulation."""
+"""File activity monitoring and Qi accumulation."""
 
 import threading
 import time
@@ -57,10 +57,10 @@ class ActivityClock:
         last_check = time.monotonic()
         self.observer.start()
 
-        print(f"\\n[{self.project_dir.name} Sect]")
+        print(f"\n[{self.project_dir.name} Sect]")
         print(f"Monitoring: {self.project_dir}")
         print("Save or edit a file to begin accumulating Qi.")
-        print("Press Ctrl+C to stop. Progress is saved after each Qi is earned.\\n")
+        print("Press Ctrl+C to stop. Progress is saved after each Qi is earned.\n")
 
         try:
             while not self.stop_event.wait(CHECK_INTERVAL_SECONDS):
@@ -78,7 +78,7 @@ class ActivityClock:
                     active_seconds -= QI_INTERVAL_SECONDS
                     state["total_qi"] = int(state.get("total_qi", 0)) + 1
                     save_state(state)
-                    print(f"\\n+1 Qi  |  Total Qi: {state['total_qi']}")
+                    print(f"\n+1 Qi  |  Total Qi: {state['total_qi']}")
 
                 current_session_qi = int(state.get("total_qi", 0)) - starting_qi
                 remaining = QI_INTERVAL_SECONDS - active_seconds
@@ -87,15 +87,14 @@ class ActivityClock:
                 print(
                     f"Active Time: {timer}  |  Session Qi: {current_session_qi}  "
                     f"|  Next Qi in: {countdown}",
-                    end="\\r",
+                    end="\r",
                     flush=True,
                 )
         except KeyboardInterrupt:
-            print("\\n\\nStopping Qido...")
+            print("\n\nStopping Qido...")
         finally:
             self.stop_event.set()
             self.observer.stop()
             self.observer.join()
             save_state(state)
             print(f"Progress saved. Total Qi: {state['total_qi']}")
-
