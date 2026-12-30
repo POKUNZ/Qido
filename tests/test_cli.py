@@ -2,7 +2,7 @@
 
 import io
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
 from qido import cli
@@ -65,14 +65,17 @@ class CliTests(unittest.TestCase):
         show_status.assert_called_once_with()
 
     def test_main_reports_runtime_errors_without_traceback(self) -> None:
+        error_output = io.StringIO()
         with (
             patch("sys.argv", ["qido", "status"]),
             patch("qido.cli.show_status", side_effect=RuntimeError("bad state")),
+            redirect_stderr(error_output),
             self.assertRaises(SystemExit) as raised,
         ):
             cli.main()
 
         self.assertEqual(raised.exception.code, 1)
+        self.assertEqual(error_output.getvalue(), "qido: error: bad state\\n")
 
 
 if __name__ == "__main__":
