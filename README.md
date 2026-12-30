@@ -8,7 +8,7 @@ Qido is a lightweight coding activity tracker with a cultivation-inspired CLI ex
 
 Instead of staring at another productivity dashboard, cultivate your Qi one line at a time.
 
-**Status: Early development. Core tracking, cultivation progression, Elder Encounters, and Qi Deviation are implemented. Automated tests cover the Qi Deviation timing rules.**
+**Status: Early development. Core tracking, cultivation progression, Elder Encounters, and Qi Deviation are implemented. Automated tests cover cultivation progression, local storage, CLI behavior, and tracker timing.**
 
 ## Cultivation Paths
 
@@ -76,14 +76,14 @@ Qido monitors the current working directory. Press `Ctrl+C` to stop the session.
 
 ## How It Works
 
-- **File activity:** Qido watches the current project directory for file-system changes. Saving or editing a file counts as detected activity; simply opening or reading a file does not.
-- **Qi accumulation:** Every 60 seconds of detected active coding time earns **1 Qi**.
-- **Idle detection:** If no file activity is detected for approximately 2 minutes, the tracker stops counting active time. Activity resumes when another file-system change is detected.
-- **Session timer:** The CLI displays the elapsed session time, Qi earned in the current session, and the countdown to the next Qi.
+- **File activity:** Qido watches the current project directory recursively. File creation, modification, deletion, moves, and write-close events count as activity. Opening or reading a file without changing it does not.
+- **Qi accumulation:** Every 60 seconds of detected active time earns **1 Qi**.
+- **Idle detection:** If no qualifying file activity is detected for approximately 2 minutes, the tracker stops counting active time. Counting resumes when another qualifying file event occurs.
+- **Session timer:** The CLI displays detected active time for the current session, Qi earned in the session, and the countdown to the next Qi.
 - **Persistent progress:** Qido saves progress locally as Qi is earned and when the session stops, so previously saved progress remains available between sessions.
 - **Local-first:** Your progress is stored locally. No account or cloud service is required.
 
-Because activity is detected through file changes, work performed by AI coding agents may also generate Qi. The sect has a sense of humor about this:
+File-system events are activity signals, not a perfect measurement of keyboard time. Work that does not change files may not be counted, while changes made by AI coding agents can count as activity too. The sect has a sense of humor about this:
 
 > The disciple has summoned a spirit beast to assist in cultivation. The sect shall not question its contribution.
 
@@ -101,27 +101,26 @@ A little wisdom for the journey, without changing the measure of your progress.
 
 Cultivation requires balance. During a tracking session, Qido monitors how long you have been actively working without a sufficient break.
 
-- **Trigger:** Qi Deviation activates after **3 hours of detected active work** without a break of at least **5 minutes**.
+- **Trigger:** Qi Deviation activates after **3 hours of detected active time** without a qualifying break of at least **5 minutes**.
 - **Effect:** Qi accumulation is paused. Your existing Qi and partial progress toward the next Qi are preserved.
-- **Recovery:** A break is detected when Qido observes at least **5 minutes without file activity**. Qi accumulation resumes when file activity starts again, and the continuous-work timer resets.
+- **Recovery:** A qualifying break is detected from a gap of at least **5 minutes between file activity events**. Qi accumulation resumes when file activity starts again, and the continuous-work timer resets.
 - **Session-based:** The continuous-work timer starts fresh for each new Qido tracking session.
 
-Qi Deviation uses the same file-activity signals as the main tracker, so it cannot detect breaks that do not result in a clear gap in file activity.
+Qi Deviation uses the same file-activity signals as the main tracker, so it cannot reliably distinguish a real rest from a period in which you simply did not save or change files.
 
 Take a proper break before continuing your journey. Even cultivators need to rest.
 
-## Initial Scope
+## Current Scope
 
-Qido is intentionally small. Its current scope focuses on:
+Qido intentionally focuses on:
 
 1. Monitoring file activity in the current project directory.
-2. Calculating detected active coding time and accumulating Qi.
+2. Calculating detected active time and accumulating Qi.
 3. Saving progress locally in JSON.
 4. Displaying total Qi and cultivation progress through the CLI.
 5. Supporting two cultivation paths with distinct realm names.
-6. Adding a little personality through ASCII art and random Elder Encounters.
-
-Qi Deviation is the next planned core feature.
+6. Adding atmosphere through ASCII art and random Elder Encounters.
+7. Encouraging breaks through Qi Deviation.
 
 ## Running Tests
 
@@ -131,7 +130,7 @@ Qido uses Python's built-in `unittest` framework for its automated tests. From t
 python -m unittest discover -s tests -v
 ```
 
-The Qi Deviation tests simulate elapsed work and break durations, so they do not require waiting for real hours.
+The tests use simulated time for tracker behavior, so they do not require waiting for real minutes or hours.
 
 ## Future Ideas
 
