@@ -1,8 +1,11 @@
-"""Random elder encounters for the cultivation journey."""
+"""Random elder encounters and their mountain-ascent animation."""
 
 import random
+import sys
+import time
 
 ENCOUNTER_CHANCE = 1 / 7
+ANIMATION_FRAME_DELAY = 0.16
 
 ELDER_MESSAGES = [
     "An old elder watches your work in silence. 'The foundation of a great art is patience.'",
@@ -37,12 +40,52 @@ ELDER_MESSAGES = [
     "A mysterious figure disappears after saying, 'The best tool is the one that helps you think clearly.'",
 ]
 
+# The path marker climbs from the foot of the mountain to the summit.
+_MOUNTAIN = (
+    "                         /\\",
+    "                        /  \\",
+    "                       / /\\ \\",
+    "                      / /  \\ \\",
+    "             ________/ /    \\ \\",
+    "            /        _/      \\  \\",
+    "           /   ____/          \\  \\",
+    "          /___/                \\__\\",
+)
+_PATH_MARKERS = (
+    (7, 5), (6, 8), (5, 13), (4, 17), (5, 23), (4, 27),
+    (3, 31), (2, 35), (1, 38), (0, 41),
+)
+
+
+def show_mountain_ascent() -> None:
+    """Animate a small ASCII climber moving up a mountain trail."""
+    if not sys.stdout.isatty():
+        print("\nA narrow trail winds up the mountain...")
+        return
+
+    height = len(_MOUNTAIN)
+    for frame, (row, column) in enumerate(_PATH_MARKERS):
+        lines = list(_MOUNTAIN)
+        line = lines[row]
+        if column >= len(line):
+            line = line.ljust(column + 1)
+        lines[row] = line[:column] + "@" + line[column + 1:]
+        if frame == 0:
+            print("\n[The mountain path]")
+        else:
+            sys.stdout.write(f"\033[{height}A")
+        for mountain_line in lines:
+            sys.stdout.write(f"\033[2K{mountain_line}\n")
+        sys.stdout.flush()
+        time.sleep(ANIMATION_FRAME_DELAY)
+
 
 def maybe_encounter() -> str | None:
     """Print a random elder message with a one-in-seven chance."""
     if random.random() >= ENCOUNTER_CHANCE:
         return None
 
+    show_mountain_ascent()
     message = random.choice(ELDER_MESSAGES)
     print("\n[Elder Encounter]")
     print(message)
