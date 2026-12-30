@@ -8,7 +8,7 @@ Qido is a lightweight coding activity tracker with a cultivation-inspired CLI ex
 
 Instead of staring at another productivity dashboard, cultivate your Qi one line at a time.
 
-**Status: Early development. Core tracking, cultivation progression, and Elder Encounters are implemented. Qi Deviation is planned and not yet implemented.**
+**Status: Early development. Core tracking, cultivation progression, Elder Encounters, and Qi Deviation are implemented. Automated tests cover the Qi Deviation timing rules.**
 
 ## Cultivation Paths
 
@@ -99,9 +99,14 @@ A little wisdom for the journey, without changing the measure of your progress.
 
 ## Qi Deviation
 
-Cultivation requires balance. The planned Qi Deviation mechanic will detect an extended stretch of work without a sufficient break. The current design is to trigger after **3 consecutive hours** without a break of at least **5 minutes**, then pause Qi accumulation until the disciple has rested.
+Cultivation requires balance. During a tracking session, Qido monitors how long you have been actively working without a sufficient break.
 
-**This mechanic is not implemented yet.** Its behavior and break detection will be tested before it is documented as an active feature.
+- **Trigger:** Qi Deviation activates after **3 hours of detected active work** without a break of at least **5 minutes**.
+- **Effect:** Qi accumulation is paused. Your existing Qi and partial progress toward the next Qi are preserved.
+- **Recovery:** A break is detected when Qido observes at least **5 minutes without file activity**. Qi accumulation resumes when file activity starts again, and the continuous-work timer resets.
+- **Session-based:** The continuous-work timer starts fresh for each new Qido tracking session.
+
+Qi Deviation uses the same file-activity signals as the main tracker, so it cannot detect breaks that do not result in a clear gap in file activity.
 
 Take a proper break before continuing your journey. Even cultivators need to rest.
 
