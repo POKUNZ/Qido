@@ -1,4 +1,4 @@
-"""Tests for Qido's command-line interface."""
+""""Tests for Qido's command-line interface."""
 
 import io
 import unittest
@@ -25,6 +25,10 @@ class CliTests(unittest.TestCase):
         self.assertIn("Total Qi: 125", output.getvalue())
         self.assertIn("Realm: Foundation Establishment", output.getvalue())
         self.assertIn("Qi to Next Realm: 375", output.getvalue())
+
+    def test_status_banner_uses_single_backslashes(self) -> None:
+        self.assertIn(" / _ \\\\(_) __| | ___", cli.QIDO_BANNER)
+        self.assertNotIn("\\\\", cli.QIDO_BANNER)
 
     def test_path_change_preserves_total_qi(self) -> None:
         output = io.StringIO()
@@ -75,7 +79,7 @@ class CliTests(unittest.TestCase):
             cli.main()
 
         self.assertEqual(raised.exception.code, 1)
-        self.assertEqual(error_output.getvalue(), "qido: error: bad state\n")
+        self.assertEqual(error_output.getvalue(), "qido: error: bad state\\n")
 
 
 if __name__ == "__main__":
