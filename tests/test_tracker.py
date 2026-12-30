@@ -64,7 +64,7 @@ class FakeObserver:
 
 class ActivityHandlerTests(unittest.TestCase):
     def test_opening_or_reading_a_file_does_not_count_as_activity(self) -> None:
-        activity = SimpleNamespace(record_activity=unittest.mock.Mock())
+        activity = SimpleNamespace(record_activity=Mock())
         handler = ActivityHandler(activity)
 
         handler.on_any_event(
