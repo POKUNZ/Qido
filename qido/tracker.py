@@ -8,6 +8,7 @@ from pathlib import Path
 from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
+from qido.deviation import QiDeviation
 from qido.encounters import maybe_encounter
 from qido.storage import load_state, save_state
 
@@ -58,6 +59,8 @@ class ActivityClock:
         active_seconds = 0.0
         session_active_seconds = 0.0
         last_check = time.monotonic()
+        last_activity_seen: float | None = None
+        qi_deviation = QiDeviation()
         self.observer.start()
 
         print(f"\n[{self.project_dir.name} Sect]")
@@ -71,12 +74,29 @@ class ActivityClock:
                 elapsed = now - last_check
                 last_check = now
 
+                current_last_activity = self.last_activity
                 if (
-                    self.last_activity is not None
-                    and now - self.last_activity <= IDLE_TIMEOUT_SECONDS
+                    current_last_activity is not None
+                    and current_last_activity != last_activity_seen
                 ):
-                    active_seconds += elapsed
+                    if last_activity_seen is not None:
+                        break_duration = current_last_activity - last_activity_seen
+                        if qi_deviation.register_activity_gap(break_duration):
+                            print(
+                                "\\n[Qi Deviation Ended] Your Qi has stabilized. "
+                                "Cultivation may continue."
+                            )
+                    last_activity_seen = current_last_activity
+
+                deviation_started = False
+                if (
+                    current_last_activity is not None
+                    and now - current_last_activity <= IDLE_TIMEOUT_SECONDS
+                ):
                     session_active_seconds += elapsed
+                    if not qi_deviation.is_active:
+                        active_seconds += elapsed
+                        deviation_started = qi_deviation.add_active_time(elapsed)
 
                 qi_earned = 0
                 while active_seconds >= QI_INTERVAL_SECONDS:
@@ -90,6 +110,13 @@ class ActivityClock:
                     for earned_index in range(qi_earned):
                         print(f"\n+1 Qi  |  Total Qi: {first_qi + earned_index}")
                         maybe_encounter()
+
+                if deviation_started:
+                    print(
+                        "\\n\\n[!!! QI DEVIATION !!!]\\n"
+                        "Three hours of continuous cultivation have destabilized your Qi.\\n"
+                        "Qi accumulation is paused. Take a break of at least 5 minutes."
+                    )
 
                 current_session_qi = int(state.get("total_qi", 0)) - starting_qi
                 remaining = QI_INTERVAL_SECONDS - active_seconds
