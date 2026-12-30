@@ -83,7 +83,7 @@ class ActivityClock:
                         break_duration = current_last_activity - last_activity_seen
                         if qi_deviation.register_activity_gap(break_duration):
                             print(
-                                "\\n[Qi Deviation Ended] Your Qi has stabilized. "
+                                "\n[Qi Deviation Ended] Your Qi has stabilized. "
                                 "Cultivation may continue."
                             )
                     last_activity_seen = current_last_activity
@@ -113,15 +113,15 @@ class ActivityClock:
 
                 if deviation_started:
                     print(
-                        "\\n\\n[!!! QI DEVIATION !!!]\\n"
-                        "Three hours of continuous cultivation have destabilized your Qi.\\n"
+                        "\n\n[!!! QI DEVIATION !!!]\n"
+                        "Three hours of continuous cultivation have destabilized your Qi.\n"
                         "Qi accumulation is paused. Take a break of at least 5 minutes."
                     )
 
                 current_session_qi = int(state.get("total_qi", 0)) - starting_qi
                 remaining = QI_INTERVAL_SECONDS - active_seconds
                 session_timer = self.format_time(session_active_seconds)
-                countdown = self.format_time(math.ceil(remaining))
+                countdown = "PAUSED" if qi_deviation.is_active else self.format_time(math.ceil(remaining))
                 print(
                     f"Time: {session_timer} | Qi: {current_session_qi} "
                     f"| Next: {countdown}",
