@@ -19,12 +19,12 @@ QIDO_BANNER = r"""
 
 def choose_path() -> str:
     """Ask the user to choose a cultivation path."""
-    print("Choose your path:\\n")
+    print("Choose your path:\n")
     print("1. Cultivator")
     print("2. Martial Artist")
 
     while True:
-        choice = input("\\nEnter 1 or 2: ").strip()
+        choice = input("\nEnter 1 or 2: ").strip()
         if choice == "1":
             return "cultivator"
         if choice == "2":
@@ -38,7 +38,7 @@ def start_tracking() -> None:
     if not state.get("cultivation_path"):
         state["cultivation_path"] = choose_path()
         save_state(state)
-        print(f"\\nYour path is set: {PATHS[state['cultivation_path']][0]}\\n")
+        print(f"\nYour path is set: {PATHS[state['cultivation_path']][0]}\\n")
 
     project_dir = Path.cwd()
     ActivityClock(project_dir).start()
@@ -50,7 +50,7 @@ def show_status() -> None:
     path = state["cultivation_path"]
 
     print(QIDO_BANNER)
-    print("  Your coding journey, measured in Qi.\\n")
+    print("  Your coding journey, measured in Qi.\n")
     print(f"  Total Qi: {total_qi}")
 
     if path:
@@ -72,7 +72,7 @@ def show_status() -> None:
             print("  Next Realm: Highest Realm Reached")
             print("  Qi to Next Realm: —")
 
-        print(f"  Cultivation Progress: {current_index + 1} / {len(realms)}\\n")
+        print(f"  Cultivation Progress: {current_index + 1} / {len(realms)}\n")
         for index, (_, realm) in enumerate(realms):
             marker = "  <-- You are here" if index == current_index else ""
             print(f"  [{index + 1}] {realm}{marker}")
@@ -94,12 +94,12 @@ def change_path() -> None:
     current_name = PATHS[current_path][0]
     other_paths = [key for key in PATHS if key != current_path]
     print(f"Current path: {current_name}")
-    print("\\nAvailable paths:")
+    print("\nAvailable paths:")
     for index, path_key in enumerate(other_paths, start=1):
         print(f"{index}. {PATHS[path_key][0]}")
 
     choice = input(
-        "\\nSwitch path? Enter the number, or press Enter to cancel: "
+        "\nSwitch path? Enter the number, or press Enter to cancel: "
     ).strip()
     if not choice:
         print("Path unchanged.")
@@ -142,7 +142,7 @@ def main() -> None:
         elif args.command == "path":
             change_path()
     except RuntimeError as error:
-        parser.exit(1, f"qido: error: {error}\\n")
+        parser.exit(1, f"qido: error: {error}\n")
 
 
 if __name__ == "__main__":

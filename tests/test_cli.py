@@ -79,7 +79,7 @@ class CliTests(unittest.TestCase):
             cli.main()
 
         self.assertEqual(raised.exception.code, 1)
-        self.assertEqual(error_output.getvalue(), "qido: error: bad state\\n")
+        self.assertEqual(error_output.getvalue(), "qido: error: bad state\n")
 
 
 if __name__ == "__main__":
